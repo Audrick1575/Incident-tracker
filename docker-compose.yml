@@ -16,5 +16,19 @@ services:
       timeout: 5s
       retries: 10
 
+  app:
+    build: .
+    container_name: incident-tracker-app
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/incident_tracker
+      SPRING_DATASOURCE_USERNAME: incident
+      SPRING_DATASOURCE_PASSWORD: incident
+      PORT: 8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   postgres-data:
