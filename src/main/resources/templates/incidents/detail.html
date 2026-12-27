@@ -1,3 +1,4 @@
+<!-- AI-GENERATED: assisted by AI, reviewed and adapted by Audrick -->
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -13,6 +14,9 @@
         <h1 class="h3" th:text="'Incident #' + ${incident.id}"></h1>
         <a th:href="@{/incidents}" class="btn btn-outline-secondary btn-sm">Back to list</a>
     </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
 
     <div class="card shadow-sm">
         <div class="card-body">
@@ -33,11 +37,45 @@
                 <dd class="col-sm-10" th:text="${incident.severity}"></dd>
 
                 <dt class="col-sm-2">Status</dt>
-                <dd class="col-sm-10" th:text="${#strings.replace(incident.status.name(), '_', ' ')}"></dd>
+                <dd class="col-sm-10">
+                    <span class="badge"
+                          th:classappend="${incident.status.name() == 'RESOLVED' ? 'bg-success' :
+                                           (incident.status.name() == 'IN_PROGRESS' ? 'bg-primary' : 'bg-secondary')}"
+                          th:text="${#strings.replace(incident.status.name(), '_', ' ')}"></span>
+                </dd>
 
                 <dt class="col-sm-2">Description</dt>
                 <dd class="col-sm-10" style="white-space: pre-wrap;" th:text="${incident.description}"></dd>
             </dl>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-body">
+            <h3 class="h5">Update Status</h3>
+
+            <form th:if="${incident.status.name() == 'OPEN'}"
+                  th:action="@{/incidents/{id}/status(id=${incident.id})}" method="post" class="d-inline">
+                <input type="hidden" name="status" value="IN_PROGRESS">
+                <button class="btn btn-primary">Start Progress</button>
+            </form>
+
+            <div th:if="${incident.status.name() == 'IN_PROGRESS'}" class="d-flex gap-2">
+                <form th:action="@{/incidents/{id}/status(id=${incident.id})}" method="post">
+                    <input type="hidden" name="status" value="RESOLVED">
+                    <button class="btn btn-success">Mark as Resolved</button>
+                </form>
+                <form th:action="@{/incidents/{id}/status(id=${incident.id})}" method="post">
+                    <input type="hidden" name="status" value="OPEN">
+                    <button class="btn btn-outline-secondary">Reopen (Back to Open)</button>
+                </form>
+            </div>
+
+            <form th:if="${incident.status.name() == 'RESOLVED'}"
+                  th:action="@{/incidents/{id}/status(id=${incident.id})}" method="post" class="d-inline">
+                <input type="hidden" name="status" value="IN_PROGRESS">
+                <button class="btn btn-warning">Reopen (In Progress)</button>
+            </form>
         </div>
     </div>
 </div>

@@ -4,6 +4,7 @@ package de.tum.incidenttracker.web;
 import de.tum.incidenttracker.domain.Category;
 import de.tum.incidenttracker.domain.Incident;
 import de.tum.incidenttracker.domain.Severity;
+import de.tum.incidenttracker.domain.Status;
 import de.tum.incidenttracker.service.IncidentService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -62,5 +63,19 @@ public class IncidentController {
     public String detail(@PathVariable Long id, Model model) {
         model.addAttribute("incident", incidentService.findById(id));
         return "incidents/detail";
+    }
+
+    @PostMapping("/incidents/{id}/status")
+    public String updateStatus(@PathVariable Long id,
+                               @RequestParam("status") Status newStatus,
+                               RedirectAttributes redirectAttributes) {
+        try {
+            Incident updated = incidentService.changeStatus(id, newStatus);
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Status updated to " + updated.getStatus());
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/incidents/" + id;
     }
 }

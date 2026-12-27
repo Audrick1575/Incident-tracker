@@ -40,4 +40,23 @@ public class IncidentService {
         incident.setStatus(Status.OPEN);
         return incidentRepository.save(incident);
     }
+    @Transactional
+    public Incident changeStatus(Long id, Status newStatus) {
+        Incident incident = findById(id);
+        Status current = incident.getStatus();
+
+        boolean valid = switch (current) {
+            case OPEN -> newStatus == Status.IN_PROGRESS;
+            case IN_PROGRESS -> newStatus == Status.RESOLVED || newStatus == Status.OPEN;
+            case RESOLVED -> newStatus == Status.IN_PROGRESS;
+        };
+
+        if (!valid) {
+            throw new IllegalArgumentException(
+                    "Invalid status transition: " + current + " -> " + newStatus);
+        }
+
+        incident.setStatus(newStatus);
+        return incidentRepository.save(incident);
+    }
 }
