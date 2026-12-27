@@ -16,6 +16,8 @@ KI-Werkzeuge wurden in diesem Projekt gemäß den Regelungen der Lehrveranstaltu
 
 \- Überprüfung und Verbesserung von Validierung und Fehlerbehandlung
 
+\- `service/IncidentServiceTest.java` — Unit tests (Mockito)
+
 
 
 \## Verantwortung des Autors
